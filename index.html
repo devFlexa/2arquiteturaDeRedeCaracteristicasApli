@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 2.1: Redes Industriais e Pirâmide de Automação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Smooth scrolling for anchor links */
+        html { scroll-behavior: smooth; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .correct-answer { background-color: #dcfce7; border-color: #22c55e; color: #166534; }
+        .wrong-answer { background-color: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .highlight-box { transition: transform 0.2s; }
+        .highlight-box:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        /* Pyramid CSS Drawing */
+        .pyramid-level { transition: all 0.3s; cursor: pointer; }
+        .pyramid-level:hover { filter: brightness(1.1); transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-800 text-white shadow-lg sticky top-0 z-50 border-b-4 border-amber-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-industry text-2xl text-amber-500"></i>
+                    <span class="font-bold text-xl tracking-tight">Redes de Computadores</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+        
+        <!-- Sidebar / Table of Contents -->
+        <aside class="md:w-1/4 flex-shrink-0 relative hidden md:block">
+            <div class="sticky top-24 bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                <h3 class="font-bold text-lg mb-4 text-slate-800 border-b pb-2">Índice da Aula</h3>
+                <ul class="space-y-3 text-sm font-medium text-gray-600">
+                    <li><a href="#intro" class="hover:text-amber-600 transition-colors"><i class="fas fa-play-circle mr-2 w-4"></i>2. Arquitetura e Aplicações</a></li>
+                    <li><a href="#rede-industrial" class="hover:text-amber-600 transition-colors"><i class="fas fa-industry mr-2 w-4"></i>2.1 Rede Industrial</a></li>
+                    <li><a href="#corp" class="hover:text-amber-600 transition-colors"><i class="fas fa-cloud mr-2 w-4"></i>2.1.1 Nível Corporativo</a></li>
+                    <li><a href="#planta" class="hover:text-amber-600 transition-colors"><i class="fas fa-city mr-2 w-4"></i>2.1.2 Gerenc. de Planta</a></li>
+                    <li><a href="#supervisao" class="hover:text-amber-600 transition-colors"><i class="fas fa-desktop mr-2 w-4"></i>2.1.3 Supervisão (IHM)</a></li>
+                    <li><a href="#controle" class="hover:text-amber-600 transition-colors"><i class="fas fa-microchip mr-2 w-4"></i>2.1.4 Controle (CLP)</a></li>
+                    <li><a href="#campo" class="hover:text-amber-600 transition-colors"><i class="fas fa-cogs mr-2 w-4"></i>2.1.5 Disp. de Campo</a></li>
+                    <li><a href="#exercicios" class="hover:text-amber-600 transition-colors"><i class="fas fa-tasks mr-2 w-4"></i>Exercícios</a></li>
+                    <li><a href="#desafio" class="hover:text-amber-600 transition-colors"><i class="fas fa-trophy mr-2 w-4"></i>Desafio Prático</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:w-3/4 space-y-12">
+            
+            <!-- Header section -->
+            <header id="intro" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 fade-in relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-8 opacity-10 text-slate-800 pointer-events-none">
+                    <i class="fas fa-cogs text-9xl"></i>
+                </div>
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-4 text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-500">2. Arquitetura de Rede</h1>
+                <h2 class="text-2xl font-bold text-amber-600 mb-4">2.1 Rede Industrial</h2>
+                <p class="text-lg text-gray-600 leading-relaxed relative z-10">
+                    A rede do escritório da sua empresa (Rede de TI - <em>Information Technology</em>) é muito diferente da rede que controla as máquinas da fábrica (Rede de TA - <em>Tecnologia de Automação / Operational Technology</em>). Na indústria, um atraso de milissegundos ou uma falha de conexão não significa apenas "o Netflix travou", pode significar um braço robótico colidindo, perda de milhares de reais em matéria-prima ou até risco à vida humana.
+                </p>
+            </header>
+
+            <!-- A Pirâmide de Automação -->
+            <section id="rede-industrial" class="scroll-mt-24 fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4"><i class="fas fa-sitemap text-amber-500 mr-2"></i>A Pirâmide de Automação</h3>
+                    <p class="mb-6 text-gray-700 text-justify">
+                        Para organizar essa complexidade de robôs, sensores e servidores financeiros, a indústria divide sua arquitetura de rede em <strong>5 Níveis</strong> baseados no Modelo de Purdue. É o que chamamos de <strong>Pirâmide de Automação</strong>. Quanto mais baixo o nível, mais rápido e próximo da máquina ele é. Quanto mais alto, mais estratégico e próximo dos negócios ele é.
+                    </p>
+
+                    <!-- Visual Pyramid Representation -->
+                    <div class="flex flex-col items-center justify-center space-y-2 mb-8">
+                        <a href="#corp" class="pyramid-level w-[200px] h-12 bg-purple-600 text-white font-bold flex items-center justify-center rounded-t-lg shadow">Nível 4: Corporativo</a>
+                        <a href="#planta" class="pyramid-level w-[280px] h-12 bg-blue-600 text-white font-bold flex items-center justify-center shadow">Nível 3: Planta (MES)</a>
+                        <a href="#supervisao" class="pyramid-level w-[360px] h-12 bg-teal-500 text-white font-bold flex items-center justify-center shadow">Nível 2: Supervisão (IHM/SCADA)</a>
+                        <a href="#controle" class="pyramid-level w-[440px] h-12 bg-amber-500 text-white font-bold flex items-center justify-center shadow">Nível 1: Controle (CLP/CNC)</a>
+                        <a href="#campo" class="pyramid-level w-[520px] h-12 bg-red-600 text-white font-bold flex items-center justify-center rounded-b-lg shadow">Nível 0: Campo (Sensores/Atuadores)</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.1.1 Gerenciamento Corporativo -->
+            <section id="corp" class="scroll-mt-24 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-purple-100 p-3 rounded-lg text-purple-700"><i class="fas fa-cloud text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">2.1.1 Gerenciamento Corporativo</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-purple-600">
+                    <p class="mb-4 text-gray-700 text-justify">
+                        O <strong>Nível 4</strong> é o topo da pirâmide. Aqui não se fala em "temperatura da caldeira", fala-se em <strong>dinheiro, vendas, logística e planejamento</strong> a longo prazo. É onde a diretoria toma as decisões do negócio.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mt-4">
+                        <div class="bg-gray-50 rounded-lg p-5 border border-gray-200">
+                            <h5 class="font-bold text-purple-800 mb-2"><i class="fas fa-server mr-2"></i>Equipamentos / Infraestrutura</h5>
+                            <p class="text-sm text-gray-700">Utiliza grandes servidores, <strong>Mainframes</strong> (em bancos e multinacionais) ou, mais modernamente, infraestruturas em <strong>Cloud (Nuvem)</strong> como AWS, Azure e Google Cloud.</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-5 border border-gray-200">
+                            <h5 class="font-bold text-purple-800 mb-2"><i class="fas fa-code-branch mr-2"></i>Softwares Principais</h5>
+                            <p class="text-sm text-gray-700">Aqui rodam os sistemas <strong>ERP</strong> (<em>Enterprise Resource Planning</em> - ex: SAP, Oracle). Eles geram ordens de produção baseadas nos pedidos dos clientes.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.1.2 Gerenciamento de Planta -->
+            <section id="planta" class="scroll-mt-24 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-blue-100 p-3 rounded-lg text-blue-700"><i class="fas fa-city text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">2.1.2 Gerenciamento de Planta</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-blue-600">
+                    <p class="mb-4 text-gray-700 text-justify">
+                        O <strong>Nível 3</strong> é a ponte entre o escritório corporativo e o chão de fábrica. Ele recebe a ordem de "O QUE" produzir (do Nível 4) e decide "COMO e QUANDO" produzir nas máquinas físicas.
+                    </p>
+
+                    <div class="flex flex-col md:flex-row gap-6 mt-4">
+                        <div class="flex-1">
+                            <h5 class="font-bold text-blue-800 mb-2"><i class="fas fa-desktop mr-2"></i>Tecnologia Utilizada</h5>
+                            <p class="text-sm text-gray-700 mb-3">
+                                Geralmente operado através de <strong>Workstations</strong> (Estações de trabalho potentes) localizadas nas salas de gerência da fábrica.
+                            </p>
+                            <p class="text-sm text-gray-700">
+                                O software estrela aqui é o <strong>MES</strong> (<em>Manufacturing Execution System</em>). Ele rastreia matéria-prima, controla a qualidade, gere o estoque local e otimiza as ordens de serviço diárias ou semanais.
+                            </p>
+                        </div>
+                        <div class="md:w-1/3 bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-center">
+                            <p class="text-blue-900 text-sm font-medium italic text-center">
+                                "O ERP manda fabricar 1000 carros. O MES divide isso: 200 hoje, 300 amanhã, e verifica se há portas e pneus suficientes no galpão."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.1.3 Supervisão -->
+            <section id="supervisao" class="scroll-mt-24 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-teal-100 p-3 rounded-lg text-teal-700"><i class="fas fa-chart-line text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">2.1.3 Supervisão</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-teal-500">
+                    <p class="mb-4 text-gray-700 text-justify">
+                        O <strong>Nível 2</strong> é onde o ser humano interage diretamente com os processos das máquinas em tempo real. Os operadores ficam em salas de controle (CCRs - <em>Central Control Rooms</em>) ou ao lado da máquina monitorando telas.
+                    </p>
+
+                    <ul class="space-y-4 mt-6">
+                        <li class="flex items-start bg-gray-50 p-4 rounded border border-gray-100">
+                            <i class="fas fa-tv text-2xl text-teal-500 mr-4 mt-1 w-8 text-center"></i>
+                            <div>
+                                <strong class="text-gray-800 text-lg block">IHM (Interface Homem-Máquina)</strong>
+                                <p class="text-sm text-gray-600 mt-1">Geralmente painéis touch-screen instalados na própria máquina. Permite ao operador ligar/desligar motores e alterar receitas/velocidades (ex: aumentar temperatura do forno de 100°C para 120°C).</p>
+                            </div>
+                        </li>
+
+                        <li class="flex items-start bg-gray-50 p-4 rounded border border-gray-100">
+                            <i class="fas fa-network-wired text-2xl text-teal-600 mr-4 mt-1 w-8 text-center"></i>
+                            <div>
+                                <strong class="text-gray-800 text-lg block">SCADA em Workstations / PCs</strong>
+                                <p class="text-sm text-gray-600 mt-1">Sistemas de Supervisão e Aquisição de Dados. São programas de PC que mostram uma representação gráfica da fábrica inteira animada. Coletam dados de históricos (gráficos de pressão) e disparam alarmes caso algo saia do controle.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 2.1.4 Controle -->
+            <section id="controle" class="scroll-mt-24 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-amber-100 p-3 rounded-lg text-amber-700"><i class="fas fa-microchip text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">2.1.4 Controle</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-amber-500">
+                    <p class="mb-4 text-gray-700 text-justify">
+                        O <strong>Nível 1</strong> é o "cérebro" das máquinas. Não há intervenção humana aqui. São computadores industriais robustos que executam lógica de programação em frações de segundo para garantir que a máquina funcione.
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-4 mt-6">
+                        <div class="border border-gray-200 p-4 rounded-lg hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-amber-700 mb-2 border-b pb-1">CLP (Controlador Lógico Programável)</h4>
+                            <p class="text-xs text-gray-600">Conhecido em inglês como PLC. É um microcomputador industrial projetado para suportar poeira, calor e vibração. Ele roda um programa em loop contínuo: lê os sensores, roda a lógica (ex: "se temperatura > 100, desligue o aquecedor") e aciona a saída.</p>
+                        </div>
+
+                        <div class="border border-gray-200 p-4 rounded-lg hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-amber-700 mb-2 border-b pb-1">CNC (Comando Numérico Computadorizado)</h4>
+                            <p class="text-xs text-gray-600">Focado em precisão mecânica milimétrica. Controla tornos e fresadoras para cortar e esculpir peças metálicas com base em desenhos 3D.</p>
+                        </div>
+
+                        <div class="border border-gray-200 p-4 rounded-lg hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-amber-700 mb-2 border-b pb-1">SDCD (Sistema Digital de Controle Distribuído)</h4>
+                            <p class="text-xs text-gray-600">Usado em indústrias de processo contínuo (petroquímicas, siderúrgicas, papel e celulose). O controle não fica em um único CLP, mas é distribuído por vários processadores pela planta para maior segurança.</p>
+                        </div>
+                        
+                        <div class="border border-gray-200 p-4 rounded-lg hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-amber-700 mb-2 border-b pb-1">PCs Industriais</h4>
+                            <p class="text-xs text-gray-600">Computadores com arquitetura de PC normal, mas com gabinetes blindados. Executam softwares de controle complexos (SoftPLC) ou visão computacional para controle de qualidade em esteiras.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.1.5 Dispositivos de Campo -->
+            <section id="campo" class="scroll-mt-24 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-red-100 p-3 rounded-lg text-red-700"><i class="fas fa-cogs text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">2.1.5 Dispositivos de Campo</h2>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-red-600">
+                    <p class="mb-4 text-gray-700 text-justify">
+                        O <strong>Nível 0</strong> é o chão de fábrica físico, a "mão na massa". É onde a rede lógica se encontra com o processo físico real (água fervendo, caixas passando, motores girando). É dividido em duas categorias vitais:
+                    </p>
+
+                    <div class="flex flex-col md:flex-row gap-6 mt-6">
+                        <div class="flex-1 bg-red-50 rounded-lg p-5 border border-red-200">
+                            <div class="text-center mb-4 text-red-600">
+                                <i class="fas fa-eye text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-center text-red-900 mb-2">Sensores (Os Olhos e Ouvidos)</h3>
+                            <p class="text-sm text-gray-700 text-justify">
+                                Coletam informações do mundo real e as transformam em sinais elétricos (dados) para enviar ao CLP (Nível 1).
+                            </p>
+                            <ul class="text-xs mt-3 text-red-800 list-disc list-inside">
+                                <li>Termopares (Medem Temperatura)</li>
+                                <li>Pressostatos (Medem Pressão)</li>
+                                <li>Sensores Fotoelétricos (Detectam caixas na esteira)</li>
+                            </ul>
+                        </div>
+
+                        <div class="flex-1 bg-orange-50 rounded-lg p-5 border border-orange-200">
+                            <div class="text-center mb-4 text-orange-600">
+                                <i class="fas fa-hand-rock text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-center text-orange-900 mb-2">Atuadores (Os Músculos)</h3>
+                            <p class="text-sm text-gray-700 text-justify">
+                                Recebem ordens elétricas do CLP (Nível 1) e executam uma ação mecânica ou física para alterar o processo real.
+                            </p>
+                            <ul class="text-xs mt-3 text-orange-800 list-disc list-inside">
+                                <li>Motores Elétricos / Inversores de frequência</li>
+                                <li>Válvulas Pneumáticas (abrem/fecham água/gás)</li>
+                                <li>Pistões e Braços Robóticos</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-slate-800 text-white p-4 rounded-lg text-sm text-center">
+                        <i class="fas fa-sync-alt animate-spin mr-2"></i>
+                        <strong>O Ciclo:</strong> O Sensor (0) lê a temperatura, envia ao CLP (1) que processa a lógica e ordena o Atuador (0) a fechar o gás. O SCADA (2) mostra isso em um gráfico, o MES (3) registra a parada técnica e o ERP (4) calcula o custo.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Divider -->
+            <hr class="border-gray-300 border-2 border-dashed">
+
+            <!-- Exercícios de Fixação -->
+            <section id="exercicios" class="scroll-mt-24 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-amber-600 p-3 rounded-lg text-white"><i class="fas fa-tasks text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">Exercícios de Fixação</h2>
+                </div>
+                
+                <div class="space-y-6" id="quiz-container">
+                    
+                    <!-- Questão 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 quiz-question">
+                        <h4 class="font-bold text-lg text-gray-800 mb-4">1. Em uma linha de envase de refrigerantes, qual dos equipamentos abaixo atua no Nível 1 (Controle) processando a lógica de enchimento das garrafas em milissegundos sem intervenção humana?</h4>
+                        <div class="space-y-2">
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">A) Um software de ERP rodando em Cloud.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, true, 'Correto! O CLP (Controlador Lógico Programável) é o cérebro que roda a lógica de controle pesada em tempo real (Nível 1).')">B) Um CLP (Controlador Lógico Programável).</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">C) Um Sensor óptico de presença de garrafa.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">D) Um Mainframe financeiro.</button>
+                        </div>
+                        <div class="mt-4 hidden p-3 rounded-lg text-sm feedback-div"></div>
+                    </div>
+
+                    <!-- Questão 2 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 quiz-question">
+                        <h4 class="font-bold text-lg text-gray-800 mb-4">2. Qual a principal diferença entre os equipamentos do Nível 0 (Campo) e do Nível 4 (Corporativo)?</h4>
+                        <div class="space-y-2">
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, true, 'Excelente! O Nível 0 lida com o hardware físico e a matéria da fábrica real, enquanto o Nível 4 lida com a abstração dos negócios, contabilidade e planejamento em servidores.')">A) O Nível 0 é composto por hardware físico diretamente ligado à matéria-prima (sensores/motores), enquanto o Nível 4 é composto por servidores e sistemas abstratos de negócios (ERP).</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">B) O Nível 0 é focado em finanças, enquanto o Nível 4 foca apenas em medir a temperatura local.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">C) Não há diferença; ambos rodam sistemas Windows para monitoramento do operador.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">D) O Nível 0 usa infraestrutura de Nuvem, enquanto o Nível 4 usa válvulas e pistões.</button>
+                        </div>
+                        <div class="mt-4 hidden p-3 rounded-lg text-sm feedback-div"></div>
+                    </div>
+
+                    <!-- Questão 3 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 quiz-question">
+                        <h4 class="font-bold text-lg text-gray-800 mb-4">3. Um operador está em frente a uma tela <i>touch-screen</i> acoplada a uma máquina, alterando o valor da velocidade da esteira. Qual Nível e qual dispositivo ele está operando?</h4>
+                        <div class="space-y-2">
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">A) Nível 4 - Operando um Mainframe.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">B) Nível 0 - Operando diretamente um sensor.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, false)">C) Nível 3 - Operando um software MES para logística.</button>
+                            <button class="w-full text-left p-3 border rounded-lg hover:bg-amber-50 transition-colors" onclick="checkAnswer(this, true, 'Perfeito! Painéis touch para operação de máquina constituem a IHM (Interface Homem-Máquina), que atua no Nível 2 (Supervisão).')">D) Nível 2 - Operando uma IHM (Interface Homem-Máquina).</button>
+                        </div>
+                        <div class="mt-4 hidden p-3 rounded-lg text-sm feedback-div"></div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Desafio Prático -->
+            <section id="desafio" class="scroll-mt-24 fade-in mb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-gradient-to-r from-slate-600 to-amber-600 p-3 rounded-lg text-white shadow-md"><i class="fas fa-project-diagram text-xl"></i></div>
+                    <h2 class="text-3xl font-bold text-gray-800">Desafio Prático: O Diagnóstico do Engenheiro</h2>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 p-6 border-b border-slate-200">
+                        <h3 class="font-bold text-xl text-slate-800 mb-3">Cenário: Falha de Comunicação na Siderúrgica</h3>
+                        <p class="text-gray-700 mb-4">
+                            Você foi acionado de madrugada como Analista de Redes Industriais de uma siderúrgica. O gerente relata o seguinte problema:
+                        </p>
+                        <div class="bg-white border-l-4 border-red-500 p-4 shadow-sm mb-4">
+                            <p class="text-gray-800 italic text-sm">
+                                "As fornalhas continuam operando e as válvulas de segurança estão abrindo e fechando normalmente na fábrica inteira. Porém, na nossa sala de controle com ar condicionado, as telas dos PCs SCADA estão todas travadas e cinzas, sem atualizar os gráficos. Além disso, o pessoal do escritório administrativo me ligou dizendo que o sistema SAP (ERP) não consegue gerar o relatório de gastos com combustível da fornalha da última hora."
+                            </p>
+                        </div>
+                        <p class="text-gray-700 font-bold">Diagnóstico Mental:</p>
+                        <p class="text-gray-700 text-sm">Com base nos sintomas reportados, qual parte da Pirâmide de Automação está funcionando perfeitamente e onde (em qual nível) provavélmente o link de rede físico foi rompido?</p>
+                    </div>
+                    
+                    <div class="p-6 bg-white">
+                        <p class="text-sm text-gray-500 mb-3"><i class="fas fa-pencil-alt mr-2"></i>Pense na relação de dependência entre os níveis 0, 1, 2 e 4. Depois veja o laudo.</p>
+                        <button onclick="toggleSolution()" id="btn-solution" class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-md">
+                            Ver Laudo Técnico <i class="fas fa-chevron-down ml-2"></i>
+                        </button>
+                        
+                        <div id="solution-panel" class="hidden mt-6 bg-amber-50 p-5 rounded-lg border border-amber-200 text-sm text-slate-800 space-y-4">
+                            <h4 class="font-bold text-amber-800 border-b border-amber-300 pb-2">O Laudo da Engenharia</h4>
+                            <div>
+                                <strong>O que está FUNCIONANDO:</strong> Os <strong>Níveis 0 e 1 estão isolados e funcionando perfeitamente</strong>. As fornalhas operam e as válvulas acionam sozinhas porque o CLP (Nível 1) possui inteligência autônoma e continua lendo os sensores (Nível 0) via cabeamento de campo inferior.
+                            </div>
+                            <div>
+                                <strong>Onde a rede FALHOU:</strong> O rompimento da rede (ex: o switch principal ou a fibra óptica cortada) ocorreu entre os <strong>Níveis 1 e 2</strong>. 
+                                <br><br>
+                                Como o cabo do CLP não chega mais aos computadores da sala de controle, as telas SCADA (Nível 2) ficam cegas. Consequentemente, como a informação de temperatura parou no Nível 2, ela não tem como "subir" as escadas da pirâmide para alcançar o banco de dados do sistema ERP (Nível 4), travando a emissão de relatórios do administrativo.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center mt-12 border-t border-slate-700">
+        <p class="text-sm">&copy; Aula Interativa de Arquitetura e Redes Industriais - Criado para fins educacionais.</p>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Check quiz answers
+        function checkAnswer(buttonElement, isCorrect, explanation = '') {
+            const container = buttonElement.closest('.quiz-question');
+            const buttons = container.querySelectorAll('button');
+            const feedback = container.querySelector('.feedback-div');
+            
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-amber-50');
+                btn.classList.add('cursor-not-allowed', 'opacity-50');
+            });
+
+            buttonElement.classList.remove('opacity-50');
+            if (isCorrect) {
+                buttonElement.classList.add('correct-answer', 'font-bold');
+                feedback.innerHTML = `<strong><i class="fas fa-check-circle text-green-600 mr-2"></i> Correto!</strong> ${explanation}`;
+                feedback.classList.add('bg-green-50', 'text-green-800', 'border', 'border-green-200', 'block');
+                feedback.classList.remove('hidden');
+            } else {
+                buttonElement.classList.add('wrong-answer', 'font-bold');
+                
+                buttons.forEach(btn => {
+                    if(btn.getAttribute('onclick').includes('true')) {
+                       btn.classList.remove('opacity-50');
+                       btn.classList.add('border-green-500', 'border-2');
+                    }
+                });
+
+                feedback.innerHTML = `<strong><i class="fas fa-times-circle text-red-600 mr-2"></i> Incorreto.</strong> Reveja o conceito da Pirâmide de Automação.`;
+                feedback.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200', 'block');
+                feedback.classList.remove('hidden');
+            }
+        }
+
+        // Toggle Challenge Solution
+        function toggleSolution() {
+            const panel = document.getElementById('solution-panel');
+            const btn = document.getElementById('btn-solution');
+            
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                panel.classList.add('fade-in');
+                btn.innerHTML = 'Ocultar Laudo <i class="fas fa-chevron-up ml-2"></i>';
+                btn.classList.replace('bg-slate-700', 'bg-slate-500');
+                btn.classList.replace('hover:bg-slate-800', 'hover:bg-slate-600');
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('fade-in');
+                btn.innerHTML = 'Ver Laudo Técnico <i class="fas fa-chevron-down ml-2"></i>';
+                btn.classList.replace('bg-slate-500', 'bg-slate-700');
+                btn.classList.replace('hover:bg-slate-600', 'hover:bg-slate-800');
+            }
+        }
+    </script>
+</body>
+</html>
